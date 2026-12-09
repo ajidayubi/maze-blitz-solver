@@ -41,9 +41,15 @@ def solve_maze(chunk, cols):
     """
     width = cols + 1            # row stride including the guard bit
     size = len(chunk)
-    mask = int(chunk.translate(_TO_BITS), 2)
     start_at = chunk.find(b"S")
     exit_at = chunk.find(b"E")
+    # Neighbouring start and exit need no search at all: both cells are
+    # open by definition, so the answer is the single step between them.
+    start_row, start_col = divmod(start_at, width)
+    exit_row, exit_col = divmod(exit_at, width)
+    if abs(start_row - exit_row) + abs(start_col - exit_col) == 1:
+        return 1
+    mask = int(chunk.translate(_TO_BITS), 2)
     # The first character of chunk is the most significant bit.
     frontier = 1 << (size - 1 - start_at)
     exit_bit = 1 << (size - 1 - exit_at)
